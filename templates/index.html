@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LoanSmart Pro - Instant Eligibility Checker</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.6s ease, color 0.6s ease, border-color 0.6s ease;
+        }
+        
+        body {
+            font-family: 'Montserrat', 'Noto Sans Devanagari', sans-serif;
+            background: #f5f5f7;
+            color: #333;
+            transition: background 0.8s ease, color 0.6s ease;
+        }
+        
+        /* Dark Mode Styles */
+        body.dark {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #f0f0f5;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #101820, #2c3e50);
+            color: #fff;
+            padding: 25px 40px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        body.dark header {
+            background: linear-gradient(135deg, #0f0f0f, #1a1a2e);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        
+        .header-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        
+        #headerTitle {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-shadow: 0 0 20px rgba(118, 75, 162, 0.8);
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+        
+        body.dark #headerTitle {
+            text-shadow: 0 0 20px rgba(162, 155, 254, 0.8);
+        }
+        
+        .main-slogan {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #fff3cd;
+            letter-spacing: 0.8px;
+            text-shadow: 0 0 15px rgba(255, 243, 205, 0.6);
+            animation: sloganBounce 4s ease-in-out infinite;
+        }
+        
+        .sub-slogan {
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.9);
+            font-style: italic;
+            letter-spacing: 0.5px;
+            animation: fadeInSlogan 2s ease-in-out;
+        }
+        
+        /* Language & Mode Toggle Container */
+        .controls-container {
+            position: absolute;
+            top: 50%;
+            right: 40px;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        /* Language Selector */
+        .language-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .language-selector select {
+            padding: 8px 12px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .language-selector select:focus {
+            outline: none;
+            border-color: #fff;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+        }
+        
+        .language-selector select option {
+            background: #2c3e50;
+            color: #fff;
+        }
+        
+        /* Toggle Switch Styles */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 32px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, #ffeaa7, #fab1a0);
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border-radius: 32px;
+            box-shadow: 0 4px 15px rgba(255, 234, 167, 0.4);
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "☀️";
+            height: 28px;
+            width: 28px;
+            left: 2px;
+            bottom: 2px;
+            background: linear-gradient(45deg, #fff, #f8f9fa);
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        
+        input:checked + .slider {
+            background: linear-gradient(45deg, #6c5ce7, #a29bfe);
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.6);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(28px);
+            content: "🌙";
+            background: linear-gradient(45deg, #2d3436, #636e72);
+            color: #fff;
+        }
+        
+        #modeLabel {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        body.dark #modeLabel {
+            color: #a29bfe;
+            text-shadow: 0 0 10px rgba(162, 155, 254, 0.5);
+        }
+        
+        main {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            padding: 40px;
+            margin-bottom: 30px;
+            transition: all 0.6s ease;
+        }
+        
+        body.dark .product-grid {
+            background: rgba(30, 30, 47, 0.8);
+            box-shadow: 0 8px 32px rgba(22, 33, 62, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .product-item {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .product-item label {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.3s ease;
+        }
+        
+        body.dark .product-item label {
+            color: #b2b7c2;
+        }
+        
+        .product-item label::before {
+            content: "🏷️";
+            font-size: 1.2rem;
+        }
+        
+        .product-item input,
+        .product-item select {
+            padding: 14px 16px;
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #fafbfc;
+            color: #333;
+        }
+        
+        .product-item input:focus,
+        .product-item select:focus {
+            outline: none;
+            border-color: #0077ff;
+            box-shadow: 0 0 0 3px rgba(0, 119, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        body.dark .product-item input,
+        body.dark .product-item select {
+            background: rgba(45, 52, 70, 0.8);
+            color: #f0f0f5;
+            border: 2px solid rgba(162, 155, 254, 0.3);
+        }
+        
+        body.dark .product-item input:focus,
+        body.dark .product-item select:focus {
+            border-color: #a29bfe;
+            box-shadow: 0 0 0 3px rgba(162, 155, 254, 0.1);
+        }
+        
+        .checkout-section {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 30px;
+            border-top: 2px dashed #e1e8ed;
+            transition: border-color 0.6s ease;
+        }
+        
+        body.dark .checkout-section {
+            border-top-color: rgba(162, 155, 254, 0.3);
+        }
+        
+        .checkout-btn {
+            background: linear-gradient(135deg, #0077ff, #005fcc);
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 700;
+            padding: 18px 40px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(0, 119, 255, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .checkout-btn:hover {
+            background: linear-gradient(135deg, #005fcc, #0044aa);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 119, 255, 0.4);
+        }
+        
+        .checkout-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .checkout-btn:hover::before {
+            left: 100%;
+        }
+        
+        body.dark .checkout-btn {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            box-shadow: 0 6px 20px rgba(108, 92, 231, 0.3);
+        }
+        
+        body.dark .checkout-btn:hover {
+            background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+            box-shadow: 0 8px 25px rgba(162, 155, 254, 0.4);
+        }
+        
+        .result-page {
+            max-width: 600px;
+            margin: 60px auto;
+            padding: 50px 40px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border-radius: 20px;
+            box-shadow: 0 12px 40px rgba(40, 167, 69, 0.3);
+            text-align: center;
+            display: none;
+            animation: slideUp 0.6s ease forwards;
+        }
+        
+        .result-page.rejected {
+            background: linear-gradient(135deg, #dc3545, #e74c3c);
+            box-shadow: 0 12px 40px rgba(220, 53, 69, 0.3);
+        }
+        
+        body.dark .result-page {
+            background: linear-gradient(135deg, #00b894, #55efc4);
+            box-shadow: 0 12px 40px rgba(85, 239, 196, 0.4);
+        }
+        
+        body.dark .result-page.rejected {
+            background: linear-gradient(135deg, #e84393, #fd79a8);
+            box-shadow: 0 12px 40px rgba(232, 67, 147, 0.4);
+        }
+        
+        .result-page h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+        
+        .result-page .user-name {
+            font-size: 2rem;
+            color: #fff3cd;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+        
+        .result-page .message {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+        
+        .result-page .details {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .result-page .details p {
+            margin: 8px 0;
+            font-size: 1.1rem;
+        }
+        
+        .interest-rate-card {
+            background: rgba(255, 255, 255, 0.3);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .interest-rate-card h3 {
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            color: #fff3cd;
+        }
+        
+        .rate-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            text-align: left;
+        }
+        
+        .new-order-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 12px 24px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .new-order-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        /* Chatbot Styles */
+        .chatbot-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+        }
+        
+        .chatbot-toggle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0077ff, #005fcc);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0, 119, 255, 0.4);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .chatbot-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 25px rgba(0, 119, 255, 0.6);
+        }
+        
+        body.dark .chatbot-toggle {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            box-shadow: 0 4px 20px rgba(108, 92, 231, 0.4);
+        }
+        
+        body.dark .chatbot-toggle:hover {
+            box-shadow: 0 6px 25px rgba(162, 155, 254, 0.6);
+        }
+        
+        .chatbot-window {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 350px;
+            height: 400px;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.3s ease forwards;
+        }
+        
+        body.dark .chatbot-window {
+            background: rgba(30, 30, 47, 0.95);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+        }
+        
+        .chatbot-header {
+            background: linear-gradient(135deg, #0077ff, #005fcc);
+            color: white;
+            padding: 15px 20px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        body.dark .chatbot-header {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+        }
+        
+        .chatbot-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .chatbot-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .message {
+            padding: 10px 15px;
+            border-radius: 15px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        
+        .message.bot {
+            background: #f1f3f5;
+            align-self: flex-start;
+            color: #333;
+        }
+        
+        body.dark .message.bot {
+            background: rgba(162, 155, 254, 0.2);
+            color: #f0f0f5;
+        }
+        
+        .message.user {
+            background: linear-gradient(135deg, #0077ff, #005fcc);
+            color: white;
+            align-self: flex-end;
+        }
+        
+        body.dark .message.user {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+        }
+        
+        .chatbot-input-container {
+            padding: 15px 20px;
+            border-top: 1px solid #e1e8ed;
+            display: flex;
+            gap: 10px;
+        }
+        
+        body.dark .chatbot-input-container {
+            border-top-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .chatbot-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 20px;
+            outline: none;
+            font-size: 0.9rem;
+        }
+        
+        .chatbot-input:focus {
+            border-color: #0077ff;
+        }
+        
+        body.dark .chatbot-input {
+            background: rgba(45, 52, 70, 0.8);
+            color: #f0f0f5;
+            border-color: rgba(162, 155, 254, 0.3);
+        }
+        
+        body.dark .chatbot-input:focus {
+            border-color: #a29bfe;
+        }
+        
+        .chatbot-send {
+            background: linear-gradient(135deg, #0077ff, #005fcc);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .chatbot-send:hover {
+            transform: scale(1.1);
+        }
+        
+        body.dark .chatbot-send {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+        }
+        
+        footer {
+            text-align: center;
+            margin: 60px 0 40px;
+            color: #666;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: color 0.6s ease;
+        }
+        
+        body.dark footer {
+            color: #74b9ff;
+        }
+        
+        footer span {
+            color: #0077ff;
+            font-weight: 700;
+            animation: developerGlow 2s infinite alternate ease-in-out;
+            transition: color 0.6s ease;
+        }
+        
+        body.dark footer span {
+            color: #fdcb6e;
+        }
+        
+        /* Amazing Animations */
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes titleGlow {
+            0% {
+                text-shadow: 0 0 10px rgba(118, 75, 162, 0.8);
+            }
+            100% {
+                text-shadow: 0 0 30px rgba(118, 75, 162, 1);
+            }
+        }
+        
+        @keyframes sloganBounce {
+            0%, 100% {
+                transform: translateY(0);
+                text-shadow: 0 0 15px rgba(255, 243, 205, 0.6);
+            }
+            50% {
+                transform: translateY(-3px);
+                text-shadow: 0 0 25px rgba(255, 243, 205, 0.9);
+            }
+        }
+        
+        @keyframes fadeInSlogan {
+            0% {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+            }
+            to {
+                text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+            }
+        }
+        
+        @keyframes developerGlow {
+            from {
+                opacity: 0.7;
+                text-shadow: none;
+            }
+            to {
+                opacity: 1;
+                text-shadow: 0 0 15px currentColor;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .product-grid {
+                grid-template-columns: 1fr;
+                padding: 30px 20px;
+            }
+            
+            header {
+                padding: 20px 15px;
+            }
+            
+            #headerTitle {
+                font-size: 1.6rem;
+            }
+            
+            .main-slogan {
+                font-size: 1.1rem;
+            }
+            
+            .sub-slogan {
+                font-size: 0.9rem;
+            }
+            
+            .controls-container {
+                position: static;
+                transform: none;
+                justify-content: center;
+                margin-top: 15px;
+                flex-wrap: wrap;
+            }
+            
+            .result-page {
+                margin: 40px 20px;
+                padding: 40px 30px;
+            }
+            
+            .result-page h1 {
+                font-size: 2rem;
+            }
+            
+            .chatbot-window {
+                width: 300px;
+                height: 350px;
+                right: -15px;
+            }
+            
+            .rate-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <span id="headerTitle">🏦 LoanSmart Pro - Instant Eligibility Checker</span>
+            <div class="main-slogan" id="mainSlogan">Loans Made Easy, Future Made Breezy</div>
+            <div class="sub-slogan" id="subSlogan">AI-Powered Banking in Your Language</div>
+            <div class="auth-links" style="margin-top:10px; font-size:0.9rem;">
+                <a href="/login" style="color:#fff; text-decoration:underline; margin-right:15px;">Log&nbsp;In</a>
+                <a href="/signup" style="color:#fff; text-decoration:underline;">Sign&nbsp;Up</a>
+            </div>
+        </div>
+        <!-- Language & Mode Toggle Container -->
+        <div class="controls-container">
+            <div class="language-selector">
+                <span style="font-size: 0.9rem;">🌐</span>
+                <select id="languageSelect">
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी</option>
+                    <option value="mr">मराठी</option>
+                    <option value="kn">ಕನ್ನಡ</option>
+                </select>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="darkModeToggle" />
+                <span class="slider"></span>
+            </label>
+            <span id="modeLabel">Light Mode</span>
+        </div>
+    </header>
+    
+    <main>
+        <form class="product-grid" id="loanForm">
+            <div class="product-item">
+                <label for="user_name" id="label_name">👤 Full Name</label>
+                <input type="text" id="user_name" name="user_name" required>
+            </div>
+            
+            <div class="product-item">
+                <label for="age" id="label_age">🎂 Age</label>
+                <input type="number" id="age" name="age" min="18" max="80" required>
+            </div>
+            
+            <div class="product-item">
+                <label for="applicant_income" id="label_income">💰 Your Monthly Income (₹)</label>
+                <input type="number" id="applicant_income" name="applicant_income" min="1000" required>
+            </div>
+            
+            <div class="product-item">
+                <label for="coapplicant_income" id="label_coapplicant">👥 Co-applicant Income (₹)</label>
+                <input type="number" id="coapplicant_income" name="coapplicant_income" min="0" value="0">
+            </div>
+            
+            <div class="product-item">
+                <label for="loan_amount" id="label_loan_amount">🏦 Loan Amount (₹)</label>
+                <input type="number" id="loan_amount" name="loan_amount" min="10000" required>
+            </div>
+            
+            <div class="product-item">
+                <label for="loan_term_months" id="label_duration">📅 Loan Duration</label>
+                <select id="loan_term_months" name="loan_term_months" required>
+                    <option value="" id="option_duration_default">Choose duration</option>
+                    <option value="12" id="option_12">12 months (1 year)</option>
+                    <option value="24" id="option_24">24 months (2 years)</option>
+                    <option value="36" id="option_36">36 months (3 years)</option>
+                    <option value="48" id="option_48">48 months (4 years)</option>
+                    <option value="60" id="option_60">60 months (5 years)</option>
+                </select>
+            </div>
+            
+            <div class="product-item">
+                <label for="credit_history" id="label_credit">📊 Credit History</label>
+                <select id="credit_history" name="credit_history" required>
+                    <option value="" id="option_credit_default">Select credit status</option>
+                    <option value="1" id="option_credit_good">✅ Good (No defaults)</option>
+                    <option value="0" id="option_credit_poor">❌ Poor (Past defaults)</option>
+                </select>
+            </div>
+            
+            <div class="product-item">
+                <label for="property_area" id="label_property">🏘️ Property Location</label>
+                <select id="property_area" name="property_area" required>
+                    <option value="" id="option_property_default">Choose location type</option>
+                    <option value="Urban" id="option_urban">🏙️ Urban</option>
+                    <option value="Semiurban" id="option_semiurban">🏘️ Semi-urban</option>
+                    <option value="Rural" id="option_rural">🌾 Rural</option>
+                </select>
+            </div>
+            
+            <div class="product-item">
+                <label for="education" id="label_education">🎓 Education Level</label>
+                <select id="education" name="education" required>
+                    <option value="" id="option_education_default">Select education</option>
+                    <option value="Graduate" id="option_graduate">🎓 Graduate</option>
+                    <option value="Not Graduate" id="option_not_graduate">📚 Not Graduate</option>
+                </select>
+            </div>
+            
+            <div class="product-item">
+                <label for="employment" id="label_employment">💼 Employment Type</label>
+                <select id="employment" name="employment" required>
+                    <option value="" id="option_employment_default">Choose employment</option>
+                    <option value="Salaried" id="option_salaried">💼 Salaried</option>
+                    <option value="Self Employed" id="option_self_employed">🏪 Self Employed</option>
+                </select>
+            </div>
+            
+            <div class="product-item">
+                <label for="dependents" id="label_dependents">👨‍👩‍👧‍👦 Dependents</label>
+                <select id="dependents" name="dependents" required>
+                    <option value="" id="option_dependents_default">Number of dependents</option>
+                    <option value="0" id="option_dep_0">0 dependents</option>
+                    <option value="1" id="option_dep_1">1 dependent</option>
+                    <option value="2" id="option_dep_2">2 dependents</option>
+                    <option value="3" id="option_dep_3">3+ dependents</option>
+                </select>
+            </div>
+            
+            <div class="product-item">
+                <label for="marital_status" id="label_marital">💑 Marital Status</label>
+                <select id="marital_status" name="marital_status" required>
+                    <option value="" id="option_marital_default">Select status</option>
+                    <option value="Married" id="option_married">💑 Married</option>
+                    <option value="Single" id="option_single">🙎‍♂️ Single</option>
+                </select>
+            </div>
+            
+            <div class="checkout-section">
+                <button type="submit" class="checkout-btn" id="submitBtn">
+                    🚀 Make My Future Breezy
+                </button>
+            </div>
+        </form>
+        
+        <div id="result" class="result-page">
+            <!-- Result content will be inserted here -->
+        </div>
+    </main>
+    
+    <!-- Chatbot -->
+    <div class="chatbot-container">
+        <button class="chatbot-toggle" id="chatbotToggle" title="Chat with us">💬</button>
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <span id="chatbotTitle">LoanSmart Assistant</span>
+                <button class="chatbot-close" id="chatbotClose">×</button>
+            </div>
+            <div class="chatbot-messages" id="chatbotMessages">
+                <div class="message bot" id="welcomeMessage">
+                    🌟 Welcome to LoanSmart Pro! Your loans made easy, future made breezy! Ask me anything about loans in your preferred language!
+                </div>
+            </div>
+            <div class="chatbot-input-container">
+                <input type="text" class="chatbot-input" id="chatbotInput" placeholder="Type your message...">
+                <button class="chatbot-send" id="chatbotSend">📤</button>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <span id="footerText">Developed by</span> <span>Pranav Kulkarni</span>, <span>Varad Kulkarni</span> & <span>Sambhaji Birajdar</span>
+    </footer>
+    
+    <script>
+        // Multilingual translations including slogans
+        const translations = {
+            en: {
+                headerTitle: "🏦 LoanSmart Pro - Instant Eligibility Checker",
+                mainSlogan: "Loans Made Easy, Future Made Breezy",
+                subSlogan: "AI-Powered Banking in Your Language",
+                label_name: "👤 Full Name",
+                label_age: "🎂 Age",
+                label_income: "💰 Your Monthly Income (₹)",
+                label_coapplicant: "👥 Co-applicant Income (₹)",
+                label_loan_amount: "🏦 Loan Amount (₹)",
+                label_duration: "📅 Loan Duration",
+                label_credit: "📊 Credit History",
+                label_property: "🏘️ Property Location",
+                label_education: "🎓 Education Level",
+                label_employment: "💼 Employment Type",
+                label_dependents: "👨‍👩‍👧‍👦 Dependents",
+                label_marital: "💑 Marital Status",
+                option_duration_default: "Choose duration",
+                option_12: "12 months (1 year)",
+                option_24: "24 months (2 years)",
+                option_36: "36 months (3 years)",
+                option_48: "48 months (4 years)",
+                option_60: "60 months (5 years)",
+                option_credit_default: "Select credit status",
+                option_credit_good: "✅ Good (No defaults)",
+                option_credit_poor: "❌ Poor (Past defaults)",
+                option_property_default: "Choose location type",
+                option_urban: "🏙️ Urban",
+                option_semiurban: "🏘️ Semi-urban",
+                option_rural: "🌾 Rural",
+                option_education_default: "Select education",
+                option_graduate: "🎓 Graduate",
+                option_not_graduate: "📚 Not Graduate",
+                option_employment_default: "Choose employment",
+                option_salaried: "💼 Salaried",
+                option_self_employed: "🏪 Self Employed",
+                option_dependents_default: "Number of dependents",
+                option_dep_0: "0 dependents",
+                option_dep_1: "1 dependent",
+                option_dep_2: "2 dependents",
+                option_dep_3: "3+ dependents",
+                option_marital_default: "Select status",
+                option_married: "💑 Married",
+                option_single: "🙎‍♂️ Single",
+                submitBtn: "🚀 Make My Future Breezy",
+                chatbotTitle: "LoanSmart Assistant",
+                welcomeMessage: "🌟 Welcome to LoanSmart Pro! Your loans made easy, future made breezy! Ask me anything about loans in your preferred language!",
+                footerText: "Developed by",
+                modeLabel: "Light Mode",
+                modeLabelDark: "Dark Mode",
+                approved: "Congratulations, your loan is approved! Future made breezy!",
+                rejected: "Don't worry, we'll make your future breezy with better options!",
+                tryAgain: "🔄 Try Different Details",
+                applyAnother: "🚀 Make Another Future Breezy"
+            },
+            hi: {
+                headerTitle: "🏦 लोनस्मार्ट प्रो - तत्काल पात्रता जांचकर्ता",
+                mainSlogan: "ऋण आसान, भविष्य शानदार",
+                subSlogan: "आपकी भाषा में AI-संचालित बैंकिंग",
+                label_name: "👤 पूरा नाम",
+                label_age: "🎂 आयु",
+                label_income: "💰 आपकी मासिक आय (₹)",
+                label_coapplicant: "👥 सह-आवेदक की आय (₹)",
+                label_loan_amount: "🏦 ऋण राशि (₹)",
+                label_duration: "📅 ऋण अवधि",
+                label_credit: "📊 क्रेडिट इतिहास",
+                label_property: "🏘️ संपत्ति का स्थान",
+                label_education: "🎓 शिक्षा का स्तर",
+                label_employment: "💼 रोजगार का प्रकार",
+                label_dependents: "👨‍👩‍👧‍👦 आश्रित",
+                label_marital: "💑 वैवाहिक स्थिति",
+                submitBtn: "🚀 मेरा भविष्य शानदार बनाएं",
+                chatbotTitle: "लोनस्मार्ट सहायक",
+                welcomeMessage: "🌟 लोनस्मार्ट प्रो में आपका स्वागत है! आपका ऋण आसान, भविष्य शानदार! अपनी पसंदीदा भाषा में ऋण के बारे में कुछ भी पूछें!",
+                footerText: "द्वारा विकसित",
+                modeLabel: "लाइट मोड",
+                modeLabelDark: "डार्क मोड",
+                approved: "बधाई हो, आपका ऋण स्वीकृत है! भविष्य शानदार बन गया!",
+                rejected: "चिंता न करें, हम बेहतर विकल्पों के साथ आपका भविष्य शानदार बनाएंगे!"
+            },
+            mr: {
+                headerTitle: "🏦 लोनस्मार्ट प्रो - तत्काळ पात्रता तपासणी",
+                mainSlogan: "कर्ज सोपे, भविष्य सुंदर",
+                subSlogan: "तुमच्या भाषेत AI-चालित बँकिंग",
+                label_name: "👤 पूर्ण नाव",
+                label_age: "🎂 वय",
+                label_income: "💰 तुमची मासिक उत्पन्न (₹)",
+                label_coapplicant: "👥 सह-अर्जदाराची उत्पन्न (₹)",
+                label_loan_amount: "🏦 कर्जाची रक्कम (₹)",
+                label_duration: "📅 कर्जाचा कालावधी",
+                label_credit: "📊 क्रेडिट इतिहास",
+                label_property: "🏘️ मालमत्तेचे स्थान",
+                label_education: "🎓 शिक्षणाची पातळी",
+                label_employment: "💼 रोजगाराचा प्रकार",
+                label_dependents: "👨‍👩‍👧‍👦 आश्रित",
+                label_marital: "💑 वैवाहिक स्थिती",
+                submitBtn: "🚀 माझे भविष्य सुंदर करा",
+                chatbotTitle: "लोनस्मार्ट सहाय्यक",
+                welcomeMessage: "🌟 लोनस्मार्ट प्रो मध्ये आपले स्वागत! तुमचे कर्ज सोपे, भविष्य सुंदर! तुमच्या आवडत्या भाषेत कर्जाबद्दल काहीही विचारा!",
+                footerText: "यांनी विकसित",
+                modeLabel: "लाइट मोड",
+                modeLabelDark: "डार्क मोड",
+                approved: "अभिनंदन, तुमचे कर्ज मंजूर झाले आहे! भविष्य सुंदर झाले!",
+                rejected: "काळजी करू नका, आम्ही चांगल्या पर्यायांसह तुमचे भविष्य सुंदर बनवू!"
+            },
+            kn: {
+                headerTitle: "🏦 ಲೋನ್‌ಸ್ಮಾರ್ಟ್ ಪ್ರೋ - ತಕ್ಷಣ ಅರ್ಹತೆ ಪರೀಕ್ಷಕ",
+                mainSlogan: "ಸಾಲ ಸುಲಭ, ಭವಿಷ್ಯ ಸುಂದರ",
+                subSlogan: "ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ AI-ಚಾಲಿತ ಬ್ಯಾಂಕಿಂಗ್",
+                label_name: "👤 ಪೂರ್ಣ ಹೆಸರು",
+                label_age: "🎂 ವಯಸ್ಸು",
+                label_income: "💰 ನಿಮ್ಮ ಮಾಸಿಕ ಆದಾಯ (₹)",
+                label_coapplicant: "👥 ಸಹ-ಅರ್ಜಿದಾರರ ಆದಾಯ (₹)",
+                label_loan_amount: "🏦 ಸಾಲದ ಮೊತ್ತ (₹)",
+                label_duration: "📅 ಸಾಲದ ಅವಧಿ",
+                label_credit: "📊 ಕ್ರೆಡಿಟ್ ಇತಿಹಾಸ",
+                label_property: "🏘️ ಆಸ್ತಿಯ ಸ್ಥಳ",
+                label_education: "🎓 ಶಿಕ್ಷಣದ ಮಟ್ಟ",
+                label_employment: "💼 ಉದ್ಯೋಗದ ಪ್ರಕಾರ",
+                label_dependents: "👨‍👩‍👧‍👦 ಅವಲಂಬಿತರು",
+                label_marital: "💑 ವೈವಾಹಿಕ ಸ್ಥಿತಿ",
+                submitBtn: "🚀 ನನ್ನ ಭವಿಷ್ಯವನ್ನು ಸುಂದರಗೊಳಿಸಿ",
+                chatbotTitle: "ಲೋನ್‌ಸ್ಮಾರ್ಟ್ ಸಹಾಯಕ",
+                welcomeMessage: "🌟 ಲೋನ್‌ಸ್ಮಾರ್ಟ್ ಪ್ರೋಗೆ ಸ್ವಾಗತ! ನಿಮ್ಮ ಸಾಲ ಸುಲಭ, ಭವಿಷ್ಯ ಸುಂದರ! ನಿಮ್ಮ ಆದ್ಯತೆಯ ಭಾಷೆಯಲ್ಲಿ ಸಾಲಗಳ ಬಗ್ಗೆ ಏನು ಬೇಕಾದರೂ ಕೇಳಿ!",
+                footerText: "ಅಭಿವೃದ್ಧಿಪಡಿಸಿದವರು",
+                modeLabel: "ಲೈಟ್ ಮೋಡ್",
+                modeLabelDark: "ಡಾರ್ಕ್ ಮೋಡ್",
+                approved: "ಅಭಿನಂದನೆಗಳು, ನಿಮ್ಮ ಸಾಲ ಅನುಮೋದಿಸಲಾಗಿದೆ! ಭವಿಷ್ಯ ಸುಂದರವಾಗಿದೆ!",
+                rejected: "ಚಿಂತಿಸಬೇಡಿ, ನಾವು ಉತ್ತಮ ಆಯ್ಕೆಗಳೊಂದಿಗೆ ನಿಮ್ಮ ಭವಿಷ್ಯವನ್ನು ಸುಂದರಗೊಳಿಸುತ್ತೇವೆ!"
+            }
+        };
+
+        // Interest rates based on customer categories
+        const interestRates = {
+            student: { min: 8.5, max: 12.0, category: "Student Loan" },
+            regular: { min: 10.5, max: 15.0, category: "Regular Personal Loan" },
+            senior: { min: 9.0, max: 13.0, category: "Senior Citizen Loan" },
+            super_senior: { min: 8.0, max: 11.5, category: "Super Senior Citizen Loan" }
+        };
+
+        let currentLanguage = 'en';
+
+        // Language switching functionality
+        document.getElementById('languageSelect').addEventListener('change', function() {
+            currentLanguage = this.value;
+            updateLanguage(currentLanguage);
+        });
+
+        function updateLanguage(lang) {
+            const t = translations[lang];
+            
+            // Update all text elements including slogans
+            Object.keys(t).forEach(key => {
+                const element = document.getElementById(key);
+                if (element) {
+                    if (element.tagName === 'INPUT') {
+                        element.placeholder = t[key];
+                    } else {
+                        element.textContent = t[key];
+                    }
+                }
+            });
+
+            // Update placeholders
+            document.getElementById('user_name').placeholder = lang === 'en' ? 'Enter your full name' : 
+                lang === 'hi' ? 'अपना पूरा नाम दर्ज करें' :
+                lang === 'mr' ? 'आपले पूर्ण नाव प्रविष्ट करा' :
+                'ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರನ್ನು ನಮೂದಿಸಿ';
+
+            document.getElementById('age').placeholder = lang === 'en' ? 'Enter your age' :
+                lang === 'hi' ? 'अपनी आयु दर्ज करें' :
+                lang === 'mr' ? 'आपले वय प्रविष्ट करा' :
+                'ನಿಮ್ಮ ವಯಸ್ಸನ್ನು ನಮೂದಿಸಿ';
+
+            document.getElementById('applicant_income').placeholder = '50000';
+            document.getElementById('coapplicant_income').placeholder = lang === 'en' ? '25000 or 0' :
+                lang === 'hi' ? '25000 या 0' :
+                lang === 'mr' ? '25000 किंवा 0' :
+                '25000 ಅಥವಾ 0';
+
+            document.getElementById('loan_amount').placeholder = '500000';
+
+            document.getElementById('chatbotInput').placeholder = lang === 'en' ? 'Type your message...' :
+                lang === 'hi' ? 'अपना संदेश टाइप करें...' :
+                lang === 'mr' ? 'आपला संदेश टाइप करा...' :
+                'ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಟೈಪ್ ಮಾಡಿ...';
+        }
+
+        // Dark Mode Toggle Functionality
+        const toggle = document.getElementById('darkModeToggle');
+        const modeLabel = document.getElementById('modeLabel');
+        
+        // Check for saved dark mode preference
+        if (localStorage.getItem('darkMode') === 'enabled') {
+            document.body.classList.add('dark');
+            toggle.checked = true;
+            updateModeLabel();
+        }
+        
+        // Toggle dark mode
+        toggle.addEventListener('change', () => {
+            if (toggle.checked) {
+                document.body.classList.add('dark');
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                document.body.classList.remove('dark');
+                localStorage.setItem('darkMode', 'disabled');
+            }
+            updateModeLabel();
+        });
+
+        function updateModeLabel() {
+            const isDark = document.body.classList.contains('dark');
+            const lang = currentLanguage;
+            
+            if (isDark) {
+                modeLabel.textContent = translations[lang].modeLabelDark || 'Dark Mode';
+            } else {
+                modeLabel.textContent = translations[lang].modeLabel || 'Light Mode';
+            }
+        }
+
+        // Determine customer category based on age
+        function getCustomerCategory(age) {
+            if (age <= 25) return 'student';
+            if (age >= 60 && age < 75) return 'senior';
+            if (age >= 75) return 'super_senior';
+            return 'regular';
+        }
+
+        // Calculate interest rate based on category and risk
+        function calculateInterestRate(category, approvalProbability) {
+            const rates = interestRates[category];
+            // Higher approval probability = lower interest rate
+            const riskFactor = 1 - approvalProbability;
+            const interestRate = rates.min + (riskFactor * (rates.max - rates.min));
+            return {
+                rate: Math.round(interestRate * 100) / 100,
+                category: rates.category,
+                minRate: rates.min,
+                maxRate: rates.max
+            };
+        }
+
+        // Chatbot functionality with slogan integration
+        const chatbotToggle = document.getElementById('chatbotToggle');
+        const chatbotWindow = document.getElementById('chatbotWindow');
+        const chatbotClose = document.getElementById('chatbotClose');
+        const chatbotInput = document.getElementById('chatbotInput');
+        const chatbotSend = document.getElementById('chatbotSend');
+        const chatbotMessages = document.getElementById('chatbotMessages');
+
+        chatbotToggle.addEventListener('click', () => {
+            chatbotWindow.style.display = chatbotWindow.style.display === 'none' ? 'flex' : 'none';
+        });
+
+        chatbotClose.addEventListener('click', () => {
+            chatbotWindow.style.display = 'none';
+        });
+
+        function addMessage(text, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            messageDiv.textContent = text;
+            chatbotMessages.appendChild(messageDiv);
+            chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+        }
+
+        function getBotResponse(userMessage, language) {
+            const message = userMessage.toLowerCase();
+            
+            const responses = {
+                en: {
+                    greeting: "Hello! Welcome to LoanSmart Pro where loans are made easy and futures made breezy! What would you like to know?",
+                    loan_amount: "Loan amounts typically range from ₹10,000 to ₹50,00,000 depending on your income and credit history. We make loans easy!",
+                    interest_rate: "Interest rates vary from 8% to 15% based on your profile. Students and senior citizens get better rates! Making your future breezy!",
+                    eligibility: "Eligibility depends on your income, credit history, age, and employment status. Fill the form for instant check! Loans made easy!",
+                    documents: "Required documents: Aadhar, PAN, salary slips, bank statements, and address proof. We make the process breezy!",
+                    processing_time: "Loan processing typically takes 1-7 working days after document verification. Quick and breezy!",
+                    slogan: "Our motto: Loans Made Easy, Future Made Breezy! We're here to make your financial dreams come true!",
+                    default: "I'm here to help make your loans easy and future breezy! Ask about eligibility, interest rates, documents, or processing time!"
+                },
+                hi: {
+                    greeting: "नमस्ते! लोनस्मार्ट प्रो में आपका स्वागत है जहाँ ऋण आसान और भविष्य शानदार बनता है! आप क्या जानना चाहते हैं?",
+                    loan_amount: "ऋण राशि आमतौर पर ₹10,000 से ₹50,00,000 तक होती है। हम ऋण को आसान बनाते हैं!",
+                    interest_rate: "ब्याज दरें 8% से 15% तक होती हैं। छात्रों और वरिष्ठ नागरिकों को बेहतर दरें मिलती हैं! आपका भविष्य शानदार!",
+                    slogan: "हमारा आदर्श: ऋण आसान, भविष्य शानदार! हम आपके वित्तीय सपनों को साकार करने के लिए यहाँ हैं!",
+                    default: "मैं आपके ऋण को आसान और भविष्य को शानदार बनाने के लिए यहाँ हूँ!"
+                },
+                mr: {
+                    greeting: "नमस्कार! लोनस्मार्ट प्रो मध्ये आपले स्वागत आहे जिथे कर्ज सोपे आणि भविष्य सुंदर बनते! तुम्हाला काय जाणून घ्यायचे आहे?",
+                    slogan: "आमचे ध्येय: कर्ज सोपे, भविष्य सुंदर! आम्ही तुमची आर्थिक स्वप्ने साकार करण्यासाठी इथे आहोत!",
+                    default: "मी तुमचे कर्ज सोपे आणि भविष्य सुंदर बनवण्यासाठी इथे आहे!"
+                },
+                kn: {
+                    greeting: "ನಮಸ್ಕಾರ! ಲೋನ್‌ಸ್ಮಾರ್ಟ್ ಪ್ರೋಗೆ ಸ್ವಾಗತ ಅಲ್ಲಿ ಸಾಲ ಸುಲಭ ಮತ್ತು ಭವಿಷ್ಯ ಸುಂದರ ಆಗುತ್ತದೆ! ನೀವು ಏನು ತಿಳಿಯಲು ಬಯಸುತ್ತೀರಿ?",
+                    slogan: "ನಮ್ಮ ಆದರ್ಶ: ಸಾಲ ಸುಲಭ, ಭವಿಷ್ಯ ಸುಂದರ! ನಿಮ್ಮ ಆರ್ಥಿಕ ಕನಸುಗಳನ್ನು ನನಸಾಗಿಸಲು ನಾವು ಇಲ್ಲಿದ್ದೇವೆ!",
+                    default: "ನಿಮ್ಮ ಸಾಲವನ್ನು ಸುಲಭಗೊಳಿಸಲು ಮತ್ತು ಭವಿಷ್ಯವನ್ನು ಸುಂದರಗೊಳಿಸಲು ನಾನು ಇಲ್ಲಿದ್ದೇನೆ!"
+                }
+            };
+
+            const langResponses = responses[language] || responses.en;
+
+            if (message.includes('hello') || message.includes('hi') || message.includes('नमस्ते') || message.includes('नमस्कार') || message.includes('ನಮಸ್ಕಾರ')) {
+                return langResponses.greeting;
+            } else if (message.includes('slogan') || message.includes('motto') || message.includes('breezy') || message.includes('easy')) {
+                return langResponses.slogan || langResponses.default;
+            } else if (message.includes('loan amount') || message.includes('amount') || message.includes('कितना') || message.includes('किती') || message.includes('ಎಷ್ಟು')) {
+                return langResponses.loan_amount || langResponses.default;
+            } else if (message.includes('interest') || message.includes('rate') || message.includes('ब्याज') || message.includes('व्याज') || message.includes('ಬಡ್ಡಿ')) {
+                return langResponses.interest_rate || langResponses.default;
+            } else if (message.includes('eligibility') || message.includes('eligible') || message.includes('पात्रता') || message.includes('पात्रता') || message.includes('ಅರ್ಹತೆ')) {
+                return langResponses.eligibility || langResponses.default;
+            } else if (message.includes('document') || message.includes('paper') || message.includes('दस्तावेज') || message.includes('कागदपत्रे') || message.includes('ದಾಖಲೆ')) {
+                return langResponses.documents || langResponses.default;
+            } else if (message.includes('time') || message.includes('process') || message.includes('समय') || message.includes('वेळ') || message.includes('ಸಮಯ')) {
+                return langResponses.processing_time || langResponses.default;
+            } else {
+                return langResponses.default;
+            }
+        }
+
+        function sendMessage() {
+            const message = chatbotInput.value.trim();
+            if (message) {
+                addMessage(message, true);
+                const response = getBotResponse(message, currentLanguage);
+                setTimeout(() => addMessage(response), 500);
+                chatbotInput.value = '';
+            }
+        }
+
+        chatbotSend.addEventListener('click', sendMessage);
+        chatbotInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        // Form submission and prediction
+        const form = document.getElementById('loanForm');
+        const resultDiv = document.getElementById('result');
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(form);
+            const userName = formData.get('user_name').trim();
+            const age = parseInt(formData.get('age'));
+            
+            // Prepare data for backend (excluding user_name and age)
+            const data = {};
+            formData.forEach((value, key) => {
+                if (key !== 'user_name' && key !== 'age') {
+                    if (['applicant_income', 'coapplicant_income', 'loan_amount', 'loan_term_months', 'credit_history', 'dependents'].includes(key)) {
+                        data[key] = parseFloat(value);
+                    } else {
+                        data[key] = value;
+                    }
+                }
+            });
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    const approved = result.prediction.includes('Approved');
+                    const probability = (result.approval_probability * 100).toFixed(1);
+                    const confidence = (result.confidence * 100).toFixed(1);
+                    
+                    // Determine customer category and calculate interest rate
+                    const customerCategory = getCustomerCategory(age);
+                    const interestInfo = calculateInterestRate(customerCategory, result.approval_probability);
+                    
+                    // Hide form and show result
+                    form.style.display = 'none';
+                    resultDiv.style.display = 'block';
+                    resultDiv.className = approved ? 'result-page' : 'result-page rejected';
+                    
+                    const lang = currentLanguage;
+                    const approvedText = translations[lang].approved;
+                    const rejectedText = translations[lang].rejected;
+                    const tryAgainText = translations[lang].tryAgain;
+                    const applyAnotherText = translations[lang].applyAnother;
+                    
+                    resultDiv.innerHTML = `
+                        <h1>${approved ? '🎉' : '😞'}</h1>
+                        <div class="user-name">${lang === 'hi' ? 'नमस्ते' : lang === 'mr' ? 'नमस्कार' : lang === 'kn' ? 'ನಮಸ್ಕಾರ' : 'Hi'} ${userName}!</div>
+                        <div class="message">
+                            ${approved ? approvedText : rejectedText}
+                        </div>
+                        <div class="details">
+                            <p><strong>${lang === 'hi' ? 'अनुमोदन संभावना:' : lang === 'mr' ? 'मंजुरी संभावना:' : lang === 'kn' ? 'ಅನುಮೋದನೆ ಸಂಭಾವ್ಯತೆ:' : 'Approval Probability:'}</strong> ${probability}%</p>
+                            <p><strong>${lang === 'hi' ? 'आत्मविश्वास स्तर:' : lang === 'mr' ? 'आत्मविश्वास पातळी:' : lang === 'kn' ? 'ವಿಶ್ವಾಸದ ಮಟ್ಟ:' : 'Confidence Level:'}</strong> ${confidence}%</p>
+                        </div>
+                        ${approved ? `
+                        <div class="interest-rate-card">
+                            <h3>${lang === 'hi' ? '🏦 आपके लिए ब्याज दर' : lang === 'mr' ? '🏦 तुमच्यासाठी व्याज दर' : lang === 'kn' ? '🏦 ನಿಮಗಾಗಿ ಬಡ್ಡಿ ದರ' : '🏦 Interest Rate for You'}</h3>
+                            <div class="rate-details">
+                                <p><strong>${lang === 'hi' ? 'श्रेणी:' : lang === 'mr' ? 'श्रेणी:' : lang === 'kn' ? 'ವರ್ಗ:' : 'Category:'}</strong><br>${interestInfo.category}</p>
+                                <p><strong>${lang === 'hi' ? 'आपकी दर:' : lang === 'mr' ? 'तुमचा दर:' : lang === 'kn' ? 'ನಿಮ್ಮ ದರ:' : 'Your Rate:'}</strong><br>${interestInfo.rate}% ${lang === 'hi' ? 'प्रति वर्ष' : lang === 'mr' ? 'दरवर्षी' : lang === 'kn' ? 'ವಾರ್ಷಿಕ' : 'per annum'}</p>
+                                <p><strong>${lang === 'hi' ? 'दर सीमा:' : lang === 'mr' ? 'दर श्रेणी:' : lang === 'kn' ? 'ದರ ಶ್ರೇಣಿ:' : 'Rate Range:'}</strong><br>${interestInfo.minRate}% - ${interestInfo.maxRate}%</p>
+                                <p><strong>${lang === 'hi' ? 'विशेष लाभ:' : lang === 'mr' ? 'विशेष फायदे:' : lang === 'kn' ? 'ವಿಶೇಷ ಪ್ರಯೋಜನಗಳು:' : 'Special Benefits:'}</strong><br>${
+                                    customerCategory === 'student' ? (lang === 'hi' ? '✅ छात्र छूट' : lang === 'mr' ? '✅ विद्यार्थी सूट' : lang === 'kn' ? '✅ ವಿದ್ಯಾರ್ಥಿ ರಿಯಾಯಿತಿ' : '✅ Student Discount') :
+                                    customerCategory === 'senior' ? (lang === 'hi' ? '✅ वरिष्ठ नागरिक लाभ' : lang === 'mr' ? '✅ ज्येष्ठ नागरिक फायदे' : lang === 'kn' ? '✅ ಹಿರಿಯ ನಾಗರಿಕ ಪ್ರಯೋಜನಗಳು' : '✅ Senior Citizen Benefits') :
+                                    customerCategory === 'super_senior' ? (lang === 'hi' ? '✅ सुपर सीनियर छूट' : lang === 'mr' ? '✅ सुपर सीनियर सूट' : lang === 'kn' ? '✅ ಸೂಪರ್ ಸೀನಿಯರ್ ರಿಯಾಯಿತಿ' : '✅ Super Senior Discount') :
+                                    (lang === 'hi' ? '✅ मानक दरें' : lang === 'mr' ? '✅ मानक दर' : lang === 'kn' ? '✅ ಮಾನದಂಡ ದರಗಳು' : '✅ Standard Rates')
+                                }</p>
+                            </div>
+                        </div>
+                        ` : ''}
+                        <button class="new-order-btn" onclick="resetForm()">
+                            ${approved ? applyAnotherText : tryAgainText}
+                        </button>
+                    `;
+                    
+                    // Scroll to result
+                    resultDiv.scrollIntoView({ behavior: 'smooth' });
+                    
+                } else {
+                    throw new Error(result.error || 'Prediction failed');
+                }
+                
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+        
+        function resetForm() {
+            form.style.display = 'grid';
+            resultDiv.style.display = 'none';
+            form.reset();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize with welcome message in current language
+        updateLanguage(currentLanguage);
+    </script>
+</body>
+</html>
